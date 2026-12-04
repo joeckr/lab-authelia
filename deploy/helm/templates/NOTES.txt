@@ -23,7 +23,7 @@ lab-authelia has been deployed to namespace "{{ .Release.Namespace }}".
 {{- end }}
 
 3. Next Steps:
-   - If you have not already done so, replace all placeholder secrets (or configure `existingSecret`).
+   - If you have not already done so, replace all placeholder secrets (or configure `authelia.secret.existingSecret` and `lldap.secret.existingSecret`).
    - Log into LLDAP, create your user accounts/groups, and optionally create a dedicated
      `authelia` bind user (member of `lldap_password_manager` or `lldap_strict_readonly`)
      to replace the default admin bind account.

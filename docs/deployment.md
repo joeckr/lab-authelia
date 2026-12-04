@@ -103,7 +103,9 @@ authelia:
   # Update these to your own domain!
   hostname: "authelia.joeckr.dev"
   domain: "joeckr.dev"
-  existingSecret: "authelia-secrets"
+  secret:
+    create: false
+    existingSecret: "authelia-secrets"
   httproute:
     enabled: true
     parentRefs:
@@ -115,7 +117,9 @@ lldap:
   enabled: true
   # Update this to match your own domain!
   baseDn: "dc=joeckr,dc=dev"
-  existingSecret: "lldap-secrets"
+  secret:
+    create: false
+    existingSecret: "lldap-secrets"
 ```
 
 ### 4. Deploy with Helm
@@ -175,14 +179,16 @@ By default, the LLDAP Web UI `HTTPRoute` is disabled so the directory admin pane
 | `global.storageClass` | `"longhorn"` | StorageClass for Longhorn PVCs |
 | `authelia.hostname` | `"authelia.joeckr.dev"` | Public Authelia hostname (**update for your domain**) |
 | `authelia.domain` | `"joeckr.dev"` | Cookie domain protected by Authelia (**update for your domain**) |
-| `authelia.existingSecret` | `""` | Pre-existing Kubernetes Secret name for Authelia |
+| `authelia.secret.create` | `true` | Create the chart-managed Kubernetes Secret for Authelia |
+| `authelia.secret.existingSecret` | `""` | Pre-existing Kubernetes Secret name for Authelia |
 | `authelia.httproute.enabled` | `true` | Create Gateway API `HTTPRoute` for Authelia |
 | `authelia.httproute.parentRefs` | `traefik-gateway` in `gateway` (`web`) | Target Traefik Kubernetes `Gateway` reference |
 | `authelia.persistence.size` | `1Gi` | Longhorn PVC size for Authelia SQLite DB & notifier |
 | `authelia.accessControl.defaultPolicy` | `"two_factor"` | Default Authelia access control policy |
 | `lldap.enabled` | `true` | Deploy bundled LLDAP alongside Authelia |
 | `lldap.baseDn` | `"dc=joeckr,dc=dev"` | LDAP Base DN (**update for your domain**) |
-| `lldap.existingSecret` | `""` | Pre-existing Kubernetes Secret name for LLDAP |
+| `lldap.secret.create` | `true` | Create the chart-managed Kubernetes Secret for LLDAP |
+| `lldap.secret.existingSecret` | `""` | Pre-existing Kubernetes Secret name for LLDAP |
 | `lldap.persistence.size` | `1Gi` | Longhorn PVC size for LLDAP SQLite DB |
 | `lldap.httproute.enabled` | `false` | Optionally expose LLDAP Web UI via `HTTPRoute` |
 

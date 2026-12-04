@@ -72,21 +72,23 @@ authelia:
       username: ""
       sender: "" # e.g., "Authelia <authelia@joeckr.dev>"
 
+  podAnnotations: {}
+
   # Secret management for Authelia.
-  # Set secretCreate: false or provide existingSecret when managing secrets externally (e.g., External Secrets Operator).
+  # Set create: false or provide existingSecret when managing secrets externally (e.g., External Secrets Operator).
   # Required keys in existingSecret: jwt-secret, session-secret, storage-encryption-key, ldap-password
   # Optional key when notifier.smtp.enabled=true: smtp-password
-  secretCreate: true
-  existingSecret: ""
-  podAnnotations: {}
-  secrets:
-    # Provide random 32+ char secrets when existingSecret is empty (generate with: openssl rand -hex 32).
-    jwtSecret: ""
-    sessionSecret: ""
-    storageEncryptionKey: ""
-    # Defaults to lldap.secrets.adminPassword when empty.
-    ldapPassword: ""
-    smtpPassword: ""
+  secret:
+    create: true
+    existingSecret: ""
+    data:
+      # Provide random 32+ char secrets when existingSecret is empty (generate with: openssl rand -hex 32).
+      jwt-secret: ""
+      session-secret: ""
+      storage-encryption-key: ""
+      # Defaults to lldap.secret.data.admin-password when empty.
+      ldap-password: ""
+      smtp-password: ""
 
   persistence:
     enabled: true
@@ -165,17 +167,19 @@ lldap:
   adminUser: "admin"
   httpUrl: "http://localhost:17170"
 
-  # Secret management for LLDAP.
-  # Set secretCreate: false or provide existingSecret when managing secrets externally (e.g., External Secrets Operator).
-  # Required keys in existingSecret: jwt-secret, key-seed, admin-password
-  secretCreate: true
-  existingSecret: ""
   podAnnotations: {}
-  secrets:
-    # Provide random 32+ char secrets when existingSecret is empty (generate with: openssl rand -hex 32).
-    jwtSecret: ""
-    keySeed: ""
-    adminPassword: ""
+
+  # Secret management for LLDAP.
+  # Set create: false or provide existingSecret when managing secrets externally (e.g., External Secrets Operator).
+  # Required keys in existingSecret: jwt-secret, key-seed, admin-password
+  secret:
+    create: true
+    existingSecret: ""
+    data:
+      # Provide random 32+ char secrets when existingSecret is empty (generate with: openssl rand -hex 32).
+      jwt-secret: ""
+      key-seed: ""
+      admin-password: ""
 
   persistence:
     enabled: true

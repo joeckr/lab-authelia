@@ -25,9 +25,9 @@ Create `ExternalSecret` resources in your Flux cluster repo to materialize Kuber
 1. **Proxmox API token** (`proxmox-credentials`) — contains key `proxmox_api_token` (or `PROXMOX_VE_API_TOKEN`).
 2. **SSH private key** (`authelia-ssh-key`) — contains key `id_ed25519` (mounted as a file into the `tofu-controller` runner pod).
 3. **Kubernetes Secrets for Helm** (`authelia-secrets` and `lldap-secrets`):
-   - `authelia-secrets`: `jwt-secret`, `session-secret`, `storage-encryption-key`, `ldap-password` (plus `smtp-password` if SMTP is enabled), referenced via `authelia.existingSecret`.
-   - `lldap-secrets`: `jwt-secret`, `key-seed`, `admin-password`, referenced via `lldap.existingSecret`.
-4. **Proxmox LXC `app_secrets`** (`authelia-tofu-secrets`) — JSON-encoded map passed to OpenTofu so Ansible maps each key to `authelia.secrets.*` and `lldap.secrets.*` inside `/etc/containers/systemd/authelia.yaml` (`0600`, `no_log: true`).
+   - `authelia-secrets`: `jwt-secret`, `session-secret`, `storage-encryption-key`, `ldap-password` (plus `smtp-password` if SMTP is enabled), referenced via `authelia.secret.existingSecret`.
+   - `lldap-secrets`: `jwt-secret`, `key-seed`, `admin-password`, referenced via `lldap.secret.existingSecret`.
+4. **Proxmox LXC `app_secrets`** (`authelia-tofu-secrets`) — JSON-encoded map passed to OpenTofu so Ansible maps each key to `authelia.secret.data.*` and `lldap.secret.data.*` inside `/etc/containers/systemd/authelia.yaml` (`0600`, `no_log: true`).
 
 Example `ExternalSecret` for `app_secrets` (JSON map for `tofu-controller` `varsFrom`):
 
@@ -196,10 +196,12 @@ spec:
     authelia:
       hostname: "authelia.joeckr.dev"
       domain: "joeckr.dev"
-      secretCreate: false
-      existingSecret: authelia-secrets
+      secret:
+        create: false
+        existingSecret: authelia-secrets
     lldap:
       baseDn: "dc=joeckr,dc=dev"
-      secretCreate: false
-      existingSecret: lldap-secrets
+      secret:
+        create: false
+        existingSecret: lldap-secrets
 ```

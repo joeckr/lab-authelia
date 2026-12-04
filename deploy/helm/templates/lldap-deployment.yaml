@@ -18,9 +18,9 @@ spec:
       labels:
         {{- include "labels" . | nindent 8 }}
         {{- include "lldap.selectorLabels" . | nindent 8 }}
-      {{- if or (and .Values.lldap.secretCreate (not .Values.lldap.existingSecret)) .Values.lldap.podAnnotations }}
+      {{- if or (and .Values.lldap.secret.create (not .Values.lldap.secret.existingSecret)) .Values.lldap.podAnnotations }}
       annotations:
-        {{- if and .Values.lldap.secretCreate (not .Values.lldap.existingSecret) }}
+        {{- if and .Values.lldap.secret.create (not .Values.lldap.secret.existingSecret) }}
         checksum/secret: {{ include (print $.Template.BasePath "/lldap-secret.yaml") . | sha256sum }}
         {{- end }}
         {{- with .Values.lldap.podAnnotations }}

@@ -47,8 +47,8 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 Authelia secret name.
 */}}
 {{- define "authelia.secretName" -}}
-{{- if .Values.authelia.existingSecret }}
-{{- .Values.authelia.existingSecret }}
+{{- if .Values.authelia.secret.existingSecret }}
+{{- .Values.authelia.secret.existingSecret }}
 {{- else }}
 {{- printf "%s-secrets" (include "authelia.name" .) | trunc 63 | trimSuffix "-" }}
 {{- end }}
@@ -73,8 +73,8 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 LLDAP secret name.
 */}}
 {{- define "lldap.secretName" -}}
-{{- if .Values.lldap.existingSecret }}
-{{- .Values.lldap.existingSecret }}
+{{- if .Values.lldap.secret.existingSecret }}
+{{- .Values.lldap.secret.existingSecret }}
 {{- else }}
 {{- printf "%s-secrets" (include "lldap.name" .) | trunc 63 | trimSuffix "-" }}
 {{- end }}
