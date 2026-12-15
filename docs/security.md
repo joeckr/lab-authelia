@@ -30,7 +30,7 @@ Both **Authelia** and **LLDAP** workloads in `lab-authelia` are hardened out of 
 
 ## Proxmox LXC Security Defaults
 
-The OpenTofu configuration in [`deploy/tofu/proxmox-lxc/`](../deploy/tofu/proxmox-lxc/) follows least-privilege defaults:
+The OpenTofu configuration in [`deploy/tofu/proxmox/lxc/`](../deploy/tofu/proxmox/lxc/) follows least-privilege defaults:
 
 - **Unprivileged Containers**: `unprivileged = true` by default so container UIDs are mapped to unprivileged host UIDs.
 - **No Committed Credentials**: Authentication uses the `PROXMOX_VE_API_TOKEN` environment variable rather than storing secrets in `*.tfvars` files (which are also gitignored).

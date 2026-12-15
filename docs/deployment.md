@@ -12,7 +12,8 @@
 |---|---|---|
 | **Podman / Docker Compose** | [`compose.yml`](../compose.yml) | Local workstation / container runtime |
 | **Helm Chart** | [`deploy/helm/`](../deploy/helm/) | Kubernetes clusters (Talos Linux, Traefik Gateway API, Longhorn) and OCI chart source for Quadlet `.kube` |
-| **OpenTofu + Ansible (Proxmox LXC)** | [`deploy/tofu/proxmox-lxc/`](../deploy/tofu/proxmox-lxc/) | Self-contained, OCI-publishable Proxmox LXC module with bundled Ansible (`ansible/`) |
+| **OpenTofu + Ansible (Proxmox LXC)** | [`deploy/tofu/proxmox/lxc/`](../deploy/tofu/proxmox/lxc/) | Self-contained, OCI-publishable Proxmox LXC module with bundled Ansible (`ansible/`) |
+| **OpenTofu (Proxmox Native OCI)** | [`deploy/tofu/proxmox/oci/`](../deploy/tofu/proxmox/oci/) | Experimental Proxmox VE 9.1+ native OCI-to-LXC (single Authelia image only; no bundled LLDAP/Ansible/Podman) |
 
 ---
 
@@ -198,13 +199,13 @@ See [`deploy/helm/values.yaml`](../deploy/helm/values.yaml) for the complete lis
 
 ## 3. Proxmox VE LXC via OpenTofu + Ansible + Quadlet `.kube`
 
-Rather than maintaining a duplicate container definition, [`deploy/tofu/proxmox-lxc/ansible/playbook.yml`](../deploy/tofu/proxmox-lxc/ansible/playbook.yml) is bundled inside the OpenTofu module so the module can be published as a self-contained OCI artifact to GHCR (`oci://ghcr.io/joeckr/tofu/proxmox/authelia`).
+Rather than maintaining a duplicate container definition, [`deploy/tofu/proxmox/lxc/ansible/playbook.yml`](../deploy/tofu/proxmox/lxc/ansible/playbook.yml) is bundled inside the OpenTofu module so the module can be published as a self-contained OCI artifact to GHCR (`oci://ghcr.io/joeckr/tofu/proxmox/lxc/authelia`).
 
-It renders `helm_chart_ref` (either `oci://ghcr.io/joeckr/charts/authelia` or `../../helm` locally) on the control node with `authelia.httproute.enabled=false`, `lldap.httproute.enabled=false`, and `global.storageClass=` (so Podman creates persistent named volumes for the PVCs), maps `app_secrets` to Authelia and LLDAP secret values, and deploys the stack as a native **Podman Quadlet `.kube` unit** (`/etc/containers/systemd/authelia.kube` + `0600` `/etc/containers/systemd/authelia.yaml`) publishing `publish_ports` (default `["9091:9091", "17170:17170"]`).
+It renders `helm_chart_ref` (either `oci://ghcr.io/joeckr/charts/authelia` or `../../../helm` locally) on the control node with `authelia.httproute.enabled=false`, `lldap.httproute.enabled=false`, and `global.storageClass=` (so Podman creates persistent named volumes for the PVCs), maps `app_secrets` to Authelia and LLDAP secret values, and deploys the stack as a native **Podman Quadlet `.kube` unit** (`/etc/containers/systemd/authelia.kube` + `0600` `/etc/containers/systemd/authelia.yaml`) publishing `publish_ports` (default `["9091:9091", "17170:17170"]`).
 
 ```sh
 # 1. Copy example variables and customize
-cp deploy/tofu/proxmox-lxc/terraform.tfvars.example deploy/tofu/proxmox-lxc/terraform.tfvars
+cp deploy/tofu/proxmox/lxc/terraform.tfvars.example deploy/tofu/proxmox/lxc/terraform.tfvars
 
 # 2. Export Proxmox API credentials
 export PROXMOX_VE_API_TOKEN="user@pam!token-id=token-secret"
@@ -222,7 +223,7 @@ mise run tofu-destroy
 You can also run the bundled Ansible playbook standalone against any existing Linux host or LXC:
 
 ```sh
-cp deploy/tofu/proxmox-lxc/ansible/inventory.example.yml deploy/tofu/proxmox-lxc/ansible/inventory.yml
+cp deploy/tofu/proxmox/lxc/ansible/inventory.example.yml deploy/tofu/proxmox/lxc/ansible/inventory.yml
 mise run ansible-check
 mise run ansible-deploy
 ```
