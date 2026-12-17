@@ -37,6 +37,7 @@ Authelia Service (:9091) ──▶ Authelia Pod (SQLite on Longhorn PVC)
   - **OpenTofu (`deploy/tofu/{env}/{target}/`)**: Self-contained, OCI-publishable modules:
     - `deploy/tofu/proxmox/lxc/` — Unprivileged Proxmox VE LXC (`bpg/proxmox` + `ansible/ansible`) rendering `helm_chart_ref` into a Podman Quadlet `.kube` unit publishing ports `9091` and `17170`.
     - `deploy/tofu/proxmox/oci/` — Experimental Proxmox VE 9.1+ native OCI-to-LXC (`proxmox_oci_image`, single Authelia container without bundled LLDAP, Ansible, or Podman).
+    - *Note: Proxmox LXC and OCI deployments may be untested. LXC renders `deploy/helm/` into Podman Quadlets and may require tweaking if chart changes are not Quadlet-compatible; Proxmox VE 9.1+ native OCI-to-LXC is experimental and not guaranteed to work.*
 - **Local Preview (`compose.yml`)**:
   - Spin up LLDAP (`http://localhost:17170`) and Authelia (`http://127.0.0.1:9091`) locally in seconds.
 - **Structured Documentation (`docs/`)**:

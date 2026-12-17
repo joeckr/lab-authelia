@@ -199,6 +199,11 @@ See [`deploy/helm/values.yaml`](../deploy/helm/values.yaml) for the complete lis
 
 ## 3. Proxmox VE LXC via OpenTofu + Ansible + Quadlet `.kube`
 
+> [!WARNING]
+> **Proxmox LXC & OCI Deployments May Be Untested:**
+> - **Proxmox LXC (`deploy/tofu/proxmox/lxc/`)** renders `deploy/helm/` into a Podman Quadlet `.kube` unit inside an LXC. If changes are made to the Helm chart or if the chart is not designed specifically for Podman Quadlets, it may not work out of the box and may require some tweaking or corrections.
+> - **Proxmox Native OCI (`deploy/tofu/proxmox/oci/`)** relies on native OCI-to-LXC support newly released in Proxmox VE 9.1+. It is experimental, may be untested, and is not guaranteed to work — it is included for experimentation.
+
 Rather than maintaining a duplicate container definition, [`deploy/tofu/proxmox/lxc/ansible/playbook.yml`](../deploy/tofu/proxmox/lxc/ansible/playbook.yml) is bundled inside the OpenTofu module so the module can be published as a self-contained OCI artifact to GHCR (`oci://ghcr.io/joeckr/tofu/proxmox/lxc/authelia`).
 
 It renders `helm_chart_ref` (either `oci://ghcr.io/joeckr/charts/authelia` or `../../../helm` locally) on the control node with `authelia.httproute.enabled=false`, `lldap.httproute.enabled=false`, and `global.storageClass=` (so Podman creates persistent named volumes for the PVCs), maps `app_secrets` to Authelia and LLDAP secret values, and deploys the stack as a native **Podman Quadlet `.kube` unit** (`/etc/containers/systemd/authelia.kube` + `0600` `/etc/containers/systemd/authelia.yaml`) publishing `publish_ports` (default `["9091:9091", "17170:17170"]`).
