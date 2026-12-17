@@ -13,7 +13,11 @@ jobs:
     permissions:
       contents: read
       packages: write
+<<<<<<< HEAD
     uses: joeckr/ci-templates/.github/workflows/push-helm-ghcr.yml@3ae6caae7baab5199275b3563308009a6ef01e3e  # v1.25.3
+=======
+    uses: joeckr/ci-templates/.github/workflows/push-helm-ghcr.yml@d8203e10dc3d152ab0757fb0c76df30aceab38fe  # v1.25.0
+>>>>>>> origin/main
     with:
       charts-dir: 'deploy/helm'
       dry-run: true
@@ -44,7 +48,11 @@ jobs:
   release:
     permissions:
       contents: write
+<<<<<<< HEAD
     uses: joeckr/ci-templates/.github/workflows/semantic.yml@3ae6caae7baab5199275b3563308009a6ef01e3e  # v1.25.3
+=======
+    uses: joeckr/ci-templates/.github/workflows/semantic.yml@d8203e10dc3d152ab0757fb0c76df30aceab38fe  # v1.25.0
+>>>>>>> origin/main
     with:
       chart-path: 'deploy/helm'
       dry-run: true
