@@ -16,7 +16,7 @@ spec:
     metadata:
       annotations:
         checksum/config: {{ include (print $.Template.BasePath "/authelia-configmap.yaml") . | sha256sum }}
-        {{- if and .Values.authelia.secretCreate (not .Values.authelia.existingSecret) }}
+        {{- if and .Values.authelia.secret.create (not .Values.authelia.secret.existingSecret) }}
         checksum/secret: {{ include (print $.Template.BasePath "/authelia-secret.yaml") . | sha256sum }}
         {{- end }}
         {{- with .Values.authelia.podAnnotations }}
