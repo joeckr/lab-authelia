@@ -7,6 +7,9 @@ global:
   # Default StorageClass used by both Authelia and LLDAP PersistentVolumeClaims.
   storageClass: "longhorn"
 
+# Required when pulling from dhi.io or a private registry
+imagePullSecrets: []
+
 # ==============================================================================
 # Authelia Configuration
 # ==============================================================================
