@@ -35,7 +35,7 @@ Authelia Service (:9091) ──▶ Authelia Pod (SQLite on Longhorn PVC)
 - **Multi-Target Deployments (`deploy/`)**:
   - **Helm Chart (`deploy/helm/`)**: Single source of truth for the bundled Authelia + LLDAP workload — pre-wired LDAP integration (`authentication_backend.ldap.implementation: lldap`), Kubernetes Gateway API (`HTTPRoute`), Longhorn `ReadWriteOnce` PVCs (`strategy.type: Recreate`), and PSS `restricted` defaults (`readOnlyRootFilesystem: true` on both Authelia and LLDAP, file-based `*_FILE` secret injection).
   - **OpenTofu (`deploy/tofu/{env}/{target}/`)**: Self-contained, OCI-publishable modules:
-    - `deploy/tofu/proxmox/lxc/` — Unprivileged Proxmox VE LXC (`bpg/proxmox` + `ansible/ansible`) rendering `helm_chart_ref` into a Podman Quadlet `.kube` unit publishing ports `9091` and `17170`.
+    - `deploy/tofu/proxmox/quadlets/` — Unprivileged Proxmox VE LXC (`bpg/proxmox` + `ansible/ansible`) rendering `helm_chart_ref` into a Podman Quadlet `.kube` unit publishing ports `9091` and `17170`.
     - `deploy/tofu/proxmox/oci/` — Experimental Proxmox VE 9.1+ native OCI-to-LXC (`proxmox_oci_image`, single Authelia container without bundled LLDAP, Ansible, or Podman).
     - *Note: Proxmox LXC and OCI deployments may be untested. LXC renders `deploy/helm/` into Podman Quadlets and may require tweaking if chart changes are not Quadlet-compatible; Proxmox VE 9.1+ native OCI-to-LXC is experimental and not guaranteed to work.*
 - **Local Preview (`compose.yml`)**:
@@ -46,7 +46,7 @@ Authelia Service (:9091) ──▶ Authelia Pod (SQLite on Longhorn PVC)
   - `mise.toml`: Tool version management (`helm`, `opentofu`, `tflint`, `terraform-docs`, `ansible-lint`, `betterleaks`, `addlicense`, `trivy`, `actionlint`, `shellcheck`, `zizmor`, `hk`, `pkl`, `tombi`, `yamllint`) and task aliases.
   - `hk.pkl`: Git hooks and checks enforcing Conventional Commits, branch protection, secret scanning (`betterleaks`), Helm linting, OpenTofu formatting/linting/docs (`tofu fmt`, `tflint`, `terraform-docs`), Ansible linting (`ansible-lint`), IaC misconfiguration scanning (`trivy config`), workflow linting (`actionlint`), security audits (`zizmor`), YAML/TOML linting, shell checking (`shellcheck`), and license checks.
 - **GitHub Actions CI (`.github/workflows/`)**:
-  - Reusable workflows powered by [`joeckr/ci-templates`](https://github.com/joeckr/ci-templates) (`v1.25.3`): `lint.yml`, `security.yml`, `release.yml` (publishes `oci://ghcr.io/joeckr/charts/authelia`, `oci://ghcr.io/joeckr/tofu/proxmox/lxc/authelia`, and `oci://ghcr.io/joeckr/tofu/proxmox/oci/authelia`), and `test_release.yml`.
+  - Reusable workflows powered by [`joeckr/ci-templates`](https://github.com/joeckr/ci-templates) (`v1.26.0`): `lint.yml`, `security.yml`, `release.yml` (publishes `oci://ghcr.io/joeckr/charts/authelia`, `oci://ghcr.io/joeckr/tofu/proxmox/quadlets/authelia`, and `oci://ghcr.io/joeckr/tofu/proxmox/oci/authelia`), and `test_release.yml`.
 
 ---
 
@@ -82,7 +82,7 @@ Extended guides live under [`docs/`](docs/README.md):
 │   │   └── templates/                   # Authelia + LLDAP Deployments, Services, PVCs, Secrets, HTTPRoutes
 │   └── tofu/
 │       └── proxmox/
-│           ├── lxc/                     # Self-contained OCI-publishable Proxmox LXC module + bundled Ansible
+│           ├── quadlets/                     # Self-contained OCI-publishable Proxmox LXC module + bundled Ansible
 │           │   └── ansible/             # Renders Helm chart to a Podman Quadlet .kube unit
 │           └── oci/                     # Experimental Proxmox VE 9.1+ native OCI-to-LXC module
 ├── docs/
@@ -129,17 +129,17 @@ Run tasks with `mise run <task>`:
 | `helm-t` | Render Helm chart templates to `rendered.yaml` | `helm template test deploy/helm/ > rendered.yaml` |
 | `helm-i` | Install Helm chart to current Kubernetes cluster | `helm install test deploy/helm/` |
 | `helm-u` | Uninstall Helm chart release from cluster | `helm uninstall test` |
-| `tofu-init [target]` | Initialize OpenTofu for a target (default: `proxmox/lxc`) | `tofu -chdir=deploy/tofu/<target> init` |
+| `tofu-init [target]` | Initialize OpenTofu for a target (default: `proxmox/quadlets`) | `tofu -chdir=deploy/tofu/<target> init` |
 | `tofu-fmt` | Format all OpenTofu files under `deploy/tofu/` | `tofu fmt -recursive deploy/tofu` |
 | `tofu-validate [target]` | Validate OpenTofu config (target or all targets) | `tofu -chdir=deploy/tofu/<target> validate` |
-| `tofu-plan [target]` | Plan OpenTofu changes (default: `proxmox/lxc`) | `tofu -chdir=deploy/tofu/<target> plan` |
-| `tofu-apply [target]` | Apply OpenTofu config (default: `proxmox/lxc`) | `tofu -chdir=deploy/tofu/<target> apply` |
-| `tofu-destroy [target]` | Destroy OpenTofu resources (default: `proxmox/lxc`) | `tofu -chdir=deploy/tofu/<target> destroy` |
-| `tofu-test [target]` | One-command test deploy using `terraform.tfvars` & `~/.ssh/proxmox_lab` | `tofu init && tofu apply` (default: `proxmox/lxc`) |
-| `tofu-test-d [target]` | Destroy test deployment for a target | `tofu destroy` (default: `proxmox/lxc`) |
+| `tofu-plan [target]` | Plan OpenTofu changes (default: `proxmox/quadlets`) | `tofu -chdir=deploy/tofu/<target> plan` |
+| `tofu-apply [target]` | Apply OpenTofu config (default: `proxmox/quadlets`) | `tofu -chdir=deploy/tofu/<target> apply` |
+| `tofu-destroy [target]` | Destroy OpenTofu resources (default: `proxmox/quadlets`) | `tofu -chdir=deploy/tofu/<target> destroy` |
+| `tofu-test [target]` | One-command test deploy using `terraform.tfvars` & `~/.ssh/proxmox_lab` | `tofu init && tofu apply` (default: `proxmox/quadlets`) |
+| `tofu-test-d [target]` | Destroy test deployment for a target | `tofu destroy` (default: `proxmox/quadlets`) |
 | `tofu-docs [target]` | Regenerate OpenTofu README docs (target or all targets) | `terraform-docs markdown table ...` |
-| `ansible-check [target]` | Dry-run bundled Ansible playbook (default: `proxmox/lxc`) | `ansible-playbook --check --diff ...` |
-| `ansible-deploy [target]` | Deploy Quadlet units with bundled Ansible (default: `proxmox/lxc`) | `ansible-playbook ...` |
+| `ansible-check [target]` | Dry-run bundled Ansible playbook (default: `proxmox/quadlets`) | `ansible-playbook --check --diff ...` |
+| `ansible-deploy [target]` | Deploy Quadlet units with bundled Ansible (default: `proxmox/quadlets`) | `ansible-playbook ...` |
 | `trivy-config` | Scan `deploy/` for IaC misconfigurations | `trivy config --severity CRITICAL,HIGH --exit-code 1 deploy` |
 | `trivy-fs` | Scan repository filesystem for security vulnerabilities | `trivy fs .` |
 
@@ -153,7 +153,7 @@ Commits must follow the [Conventional Commits](https://www.conventionalcommits.o
 - `feat!: breaking change` -> Triggers a **major** release.
 - `chore:`, `docs:`, `ci:`, `test:`, `refactor:` -> Maintenance changes (no release bump).
 
-Upon merging to `main`, the `release.yml` workflow automatically computes the next version, updates `version` and `appVersion` in `deploy/helm/Chart.yaml`, creates a Git tag, publishes a GitHub Release, and packages and pushes the Helm chart and the Proxmox (`lxc` and `oci`) OpenTofu modules to GHCR.
+Upon merging to `main`, the `release.yml` workflow automatically computes the next version, updates `version` and `appVersion` in `deploy/helm/Chart.yaml`, creates a Git tag, publishes a GitHub Release, and packages and pushes the Helm chart and the Proxmox (`quadlets` and `oci`) OpenTofu modules to GHCR.
 
 ## Support
 

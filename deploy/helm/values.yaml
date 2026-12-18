@@ -7,14 +7,17 @@ global:
   # Default StorageClass used by both Authelia and LLDAP PersistentVolumeClaims.
   storageClass: "longhorn"
 
+# Required when pulling from dhi.io or a private registry
+imagePullSecrets: []
+
 # ==============================================================================
 # Authelia Configuration
 # ==============================================================================
 authelia:
   name: authelia
   image:
-    repository: ghcr.io/authelia/authelia
-    tag: "4.39"
+    repository: dhi.io/authelia
+    tag: "4.39.28-debian13"
     pullPolicy: IfNotPresent
 
   # SQLite on a ReadWriteOnce Longhorn PVC requires a single replica.
@@ -131,9 +134,9 @@ authelia:
 
   podSecurityContext:
     runAsNonRoot: true
-    runAsUser: 1031
-    runAsGroup: 1031
-    fsGroup: 1031
+    runAsUser: 65532
+    runAsGroup: 65532
+    fsGroup: 65532
     fsGroupChangePolicy: OnRootMismatch
     seccompProfile:
       type: RuntimeDefault
