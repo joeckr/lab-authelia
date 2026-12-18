@@ -6,7 +6,7 @@ Both **Authelia** and **LLDAP** workloads in `lab-authelia` are hardened out of 
 
 ## Hardened Container Standards (Kubernetes PSS `restricted`)
 
-- **Rootless Execution**: Both pods enforce `runAsNonRoot: true`, `runAsUser: 1031`, `runAsGroup: 1031`, `fsGroup: 1031`, and use rootless upstream images (`ghcr.io/authelia/authelia` and `ghcr.io/lldap/lldap:latest-alpine-rootless`).
+- **Rootless Execution**: Both pods enforce `runAsNonRoot: true`, `runAsUser: 1031`, `runAsGroup: 1031`, `fsGroup: 1031`, and use rootless upstream images (`dhi.io/authelia` and `ghcr.io/lldap/lldap:latest-alpine-rootless`).
 - **Read-Only Root Filesystems**: Both Authelia and LLDAP run with `readOnlyRootFilesystem: true`, mounting only `/data` (Longhorn PVC) and `/tmp` (`emptyDir`) as writable paths.
 - **File-Based Secret Injection**: Authelia mounts secrets as read-only files (`0440`) under `/secrets` and reads them via `*_FILE` environment variables rather than storing credentials in `configuration.yml` or plaintext environment variables.
 - **Drop All Capabilities & No Privilege Escalation**: `capabilities.drop: ["ALL"]` and `allowPrivilegeEscalation: false` are enforced on every container.
@@ -30,7 +30,7 @@ Both **Authelia** and **LLDAP** workloads in `lab-authelia` are hardened out of 
 
 ## Proxmox LXC Security Defaults
 
-The OpenTofu configuration in [`deploy/tofu/proxmox/lxc/`](../deploy/tofu/proxmox/lxc/) follows least-privilege defaults:
+The OpenTofu configuration in [`deploy/tofu/proxmox/quadlets/`](../deploy/tofu/proxmox/quadlets/) follows least-privilege defaults:
 
 - **Unprivileged Containers**: `unprivileged = true` by default so container UIDs are mapped to unprivileged host UIDs.
 - **No Committed Credentials**: Authentication uses the `PROXMOX_VE_API_TOKEN` environment variable rather than storing secrets in `*.tfvars` files (which are also gitignored).

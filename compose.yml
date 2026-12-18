@@ -24,8 +24,8 @@ services:
 
   authelia:
     container_name: authelia
-    image: ghcr.io/authelia/authelia:4.39
-    user: "1031:1031"
+    image: dhi.io/authelia:4.39.28-debian13
+    user: "65532:65532"
     restart: unless-stopped
     depends_on:
       - lldap
@@ -41,12 +41,6 @@ services:
     volumes:
       - ./compose/configuration.yml:/config/configuration.yml:ro
       - authelia-data:/data
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://localhost:9091/api/health || exit 1"]
-      interval: 15s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
 
 volumes:
   lldap-data:
