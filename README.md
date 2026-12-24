@@ -43,10 +43,10 @@ Authelia Service (:9091) ──▶ Authelia Pod (SQLite on Longhorn PVC)
 - **Structured Documentation (`docs/`)**:
   - Dedicated documentation directory for deployment guides, GitOps, security standards, and testing workflows.
 - **Environment & Tooling (`mise` & `hk`)**:
-  - `mise.toml`: Tool version management (`helm`, `opentofu`, `tflint`, `terraform-docs`, `ansible-lint`, `betterleaks`, `addlicense`, `trivy`, `actionlint`, `shellcheck`, `zizmor`, `hk`, `pkl`, `tombi`, `yamllint`) and task aliases.
-  - `hk.pkl`: Git hooks and checks enforcing Conventional Commits, branch protection, secret scanning (`betterleaks`), Helm linting, OpenTofu formatting/linting/docs (`tofu fmt`, `tflint`, `terraform-docs`), Ansible linting (`ansible-lint`), IaC misconfiguration scanning (`trivy config`), workflow linting (`actionlint`), security audits (`zizmor`), YAML/TOML linting, shell checking (`shellcheck`), and license checks.
+  - `mise.toml`: Tool version management (`helm`, `opentofu`, `tflint`, `terraform-docs`, `ansible-lint`, `betterleaks`, `addlicense`, `trivy`, `arbitre`, `shellcheck`, `zizmor`, `hk`, `pkl`, `tombi`, `yamllint`) and task aliases.
+  - `hk.pkl`: Git hooks and checks enforcing Conventional Commits, branch protection, secret scanning (`betterleaks`), Helm linting, OpenTofu formatting/linting/docs (`tofu fmt`, `tflint`, `terraform-docs`), Ansible linting (`ansible-lint`), IaC misconfiguration scanning (`trivy config`), workflow linting (`arbitre`), security audits (`zizmor`), YAML/TOML linting, shell checking (`shellcheck`), and license checks.
 - **GitHub Actions CI (`.github/workflows/`)**:
-  - Reusable workflows powered by [`joeckr/ci-templates`](https://github.com/joeckr/ci-templates) (`v1.26.0`): `lint.yml`, `security.yml`, `release.yml` (publishes `oci://ghcr.io/joeckr/charts/authelia`, `oci://ghcr.io/joeckr/tofu/proxmox/quadlets/authelia`, and `oci://ghcr.io/joeckr/tofu/proxmox/oci/authelia`), and `test_release.yml`.
+  - Reusable workflows powered by [`joeckr/ci-templates`](https://github.com/joeckr/ci-templates) (`v1.28.0`): `lint.yml`, `security.yml`, `release.yml` (publishes `oci://ghcr.io/joeckr/charts/authelia`, `oci://ghcr.io/joeckr/tofu/proxmox/quadlets/authelia`, and `oci://ghcr.io/joeckr/tofu/proxmox/oci/authelia`), and `test_release.yml`.
 
 ---
 
@@ -66,9 +66,8 @@ Extended guides live under [`docs/`](docs/README.md):
 ```text
 .
 ├── .github/
-│   ├── dependabot.yml
 │   └── workflows/
-│       ├── lint.yml                     # actionlint, ansible-lint, commitlint, opentofu-docs/lint, shellcheck
+│       ├── lint.yml                     # arbitre, ansible-lint, commitlint, opentofu-docs/lint, shellcheck
 │       ├── security.yml                 # betterleaks, trivy-config, zizmor
 │       ├── release.yml                  # Semantic release + Helm & OpenTofu OCI publishing to GHCR
 │       └── test_release.yml             # PR dry-run test for releases, Helm, and OpenTofu packaging

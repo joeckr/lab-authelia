@@ -1,5 +1,5 @@
-amends "package://github.com/jdx/hk/releases/download/v2.0.1/hk@2.0.1#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.0.1/hk@2.0.1#/Builtins.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.18.0/hk@2.18.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.18.0/hk@2.18.0#/Builtins.pkl"
 
 steps {
   ["no-commit-to-branch"] = Builtins.no_commit_to_branch
@@ -10,10 +10,12 @@ steps {
   ["forbid-submodules"] = Builtins.forbid_submodules
   ["check-json"] = Builtins.jq
   ["check-xml"] = Builtins.xmllint
-  ["actionlint"] = Builtins.actionlint
+  ["arbitre"] = Builtins.arbitre
   ["zizmor"] = Builtins.zizmor
   ["shellcheck"] = Builtins.shellcheck
-  ["betterleaks"] = Builtins.betterleaks
+  ["betterleaks"] = (Builtins.betterleaks) {
+    check = "betterleaks fs --config .betterleaks.toml --log-level=warn --redact --no-banner -- {{files}}"
+  }
   ["pkl"] = Builtins.pkl
   ["tombi"] = Builtins.tombi
   ["tombi-format"] = Builtins.tombi_format
