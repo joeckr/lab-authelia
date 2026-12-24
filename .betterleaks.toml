@@ -4,9 +4,15 @@ finding["rule_id"] == "generic-api-key"
 && finding["secret"] == "4.39.28-debian13"
 && finding["line"] contains "dhi.io/authelia:4.39.28-debian13"
 && attributes["path"] in [
+  ".betterleaks.toml",
+  "./.betterleaks.toml",
+  "compose.yml",
   "./compose.yml",
+  "deploy/tofu/proxmox/oci/README.md",
   "./deploy/tofu/proxmox/oci/README.md",
+  "deploy/tofu/proxmox/oci/terraform.tfvars.example",
   "./deploy/tofu/proxmox/oci/terraform.tfvars.example",
+  "deploy/tofu/proxmox/oci/variables.tf",
   "./deploy/tofu/proxmox/oci/variables.tf"
 ]
 '''
